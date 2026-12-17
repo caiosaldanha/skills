@@ -1,6 +1,6 @@
 {
   "name": "caio-saldanha-skills",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AI assistant skills for software architects and technology professionals (ADRs, C4 & Mermaid architecture diagrams) — installable into Claude Code, Cursor, Codex CLI, OpenCode, or plain Markdown.",
   "keywords": [
     "software-architecture",
