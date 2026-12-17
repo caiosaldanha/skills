@@ -9,7 +9,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { loadManifest } from '../src/manifest.ts';
 import { isCategoryDir } from '../src/reserved.ts';
 
 const root = resolve(import.meta.dirname, '..');
@@ -41,7 +40,8 @@ function checkStaged(): string[] {
   return errors;
 }
 
-function checkAll(): string[] {
+async function checkAll(): Promise<{ errors: string[]; count: number }> {
+  const { loadManifest } = await import('../src/manifest.ts');
   const errors: string[] = [];
   const skills = loadManifest(root);
   const runbookPath = join(root, EXAMPLES, 'RUNBOOK.md');
@@ -71,7 +71,7 @@ function checkAll(): string[] {
       }
     }
   }
-  return errors;
+  return { errors, count: skills.length };
 }
 
 const mode = process.argv[2];
@@ -79,7 +79,14 @@ if (mode !== '--staged' && mode !== '--all') {
   console.error('usage: node scripts/check-examples.ts --staged | --all');
   process.exit(2);
 }
-const errors = mode === '--staged' ? checkStaged() : checkAll();
-for (const e of errors) console.error(`✗ ${e}`);
-if (errors.length) process.exit(1);
-console.log(mode === '--staged' ? 'examples check: ok' : `examples check: ok (${loadManifest(root).length} skills)`);
+if (mode === '--staged') {
+  const errors = checkStaged();
+  for (const e of errors) console.error(`✗ ${e}`);
+  if (errors.length) process.exit(1);
+  console.log('examples check: ok');
+} else {
+  const { errors, count } = await checkAll();
+  for (const e of errors) console.error(`✗ ${e}`);
+  if (errors.length) process.exit(1);
+  console.log(`examples check: ok (${count} skills)`);
+}

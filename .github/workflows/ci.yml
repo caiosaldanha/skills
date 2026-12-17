@@ -60,12 +60,12 @@ jobs:
             echo "dev-only files leaked into the tarball"; exit 1
           fi
           mkdir -p /tmp/scratch && cd /tmp/scratch && git init -q
-          npx --yes "$tarball" list
-          npx --yes "$tarball" add -a claude-code,cursor,codex,opencode --skills all -y
+          npx --yes --package="file:$tarball" caio-saldanha-skills list
+          npx --yes --package="file:$tarball" caio-saldanha-skills add -a claude-code,cursor,codex,opencode --skills all -y
           test -f .claude/skills/arch-decision-record/SKILL.md
           test -f .cursor/skills/arch-decision-record/SKILL.md
           test -f .agents/skills/arch-decision-record/SKILL.md
           test -f .opencode/skills/arch-decision-record/SKILL.md
-          npx --yes "$tarball" update
-          npx --yes "$tarball" remove --all -y
+          npx --yes --package="file:$tarball" caio-saldanha-skills update
+          npx --yes --package="file:$tarball" caio-saldanha-skills remove --all -y
           test -z "$(ls -A | grep -v '^.git$')"
