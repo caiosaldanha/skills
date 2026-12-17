@@ -20,7 +20,7 @@
   "homepage": "https://github.com/caiosaldanha/skills#readme",
   "type": "module",
   "bin": {
-    "caio-saldanha-skills": "./bin/cli.js"
+    "caio-saldanha-skills": "bin/cli.js"
   },
   "files": [
     "bin/",
