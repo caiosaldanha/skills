@@ -49,3 +49,5 @@ there, or it will be read as a category.
   a commit changing a skill without changing its examples. See [examples/RUNBOOK.md](examples/RUNBOOK.md).
 - Development needs Node.js ≥ 22.18 (TypeScript runs natively); the published CLI runs on Node.js ≥ 20.12.
   `npm test` builds and runs the unit and end-to-end suites.
+- **Releasing updates:** bump `"version"` in `package.json` and publish a matching GitHub Release (e.g. `v0.2.0`);
+  [.github/workflows/publish.yml](.github/workflows/publish.yml) runs the test suite and publishes to npm with provenance.
