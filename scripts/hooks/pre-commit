@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks commits that change a skill without changing its examples. Installed by `npm install` (scripts/install-hooks.ts).
+exec node scripts/check-examples.ts --staged

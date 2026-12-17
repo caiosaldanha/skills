@@ -1,0 +1,52 @@
+{
+  "name": "caio-saldanha-skills",
+  "version": "0.1.0",
+  "description": "Install Caio Saldanha's AI assistant skills into Claude Code, Cursor, Codex CLI, OpenCode, or plain markdown.",
+  "keywords": [
+    "claude-code",
+    "cursor",
+    "codex",
+    "opencode",
+    "agent-skills",
+    "skills",
+    "cli"
+  ],
+  "author": "Caio Saldanha",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caiosaldanha/skills.git"
+  },
+  "homepage": "https://github.com/caiosaldanha/skills#readme",
+  "type": "module",
+  "bin": {
+    "caio-saldanha-skills": "./bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "architecture/*.md"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "npm run build",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check:examples": "node scripts/check-examples.ts --all",
+    "prepare": "node scripts/install-hooks.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.8.1",
+    "gray-matter": "^4.0.3"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^24.13.5",
+    "js-yaml": "^4.3.2",
+    "typescript": "^7.0.2"
+  }
+}

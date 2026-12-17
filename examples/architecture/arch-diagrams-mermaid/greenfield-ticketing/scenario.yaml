@@ -1,0 +1,12 @@
+skill: architecture/arch-diagrams-mermaid.md
+summary: Greenfield - concert ticketing platform with flash-sale spikes and a third-party payment webhook
+turns:
+  - |
+    Greenfield design, no code yet. We're building a concert ticketing web app. Ticket drops for big
+    artists cause flash-sale spikes (~50k users in the first minute for ~5k seats). Payments go
+    through Stripe, which confirms via webhook. We also send e-tickets by email and store the PDF
+    tickets. Give me the high-level architecture diagram in Mermaid.
+  - |
+    Looks good. Drill down into the purchase path only: from the waiting room through seat
+    reservation, payment, and the Stripe webhook up to e-ticket delivery, including failure handling.
+    Keep it to one diagram.

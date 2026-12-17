@@ -1,0 +1,24 @@
+skill: architecture/arch-decision-record.md
+summary: New decision - choosing the primary datastore for a rewritten order service
+turns:
+  - |
+    We need an ADR. We're rewriting our order service and have to pick its primary datastore:
+    PostgreSQL (Amazon RDS) vs DynamoDB. You have no file access in this session, so return the
+    final ADR inline as a markdown block instead of writing a file.
+  - |
+    Framing is right and it's a new, still-open decision. Answers to your questions:
+    1. Trigger/timing: the legacy MySQL 5.7 monolith DB hits end of support in 6 months; the rewrite must ship before then.
+    2. Hard constraints: AWS only (eu-west-1), PCI-DSS scope for payment references, team of 5 backend devs.
+    3. Options on the table: PostgreSQL 16 on RDS Multi-AZ, DynamoDB on-demand, and keeping MySQL (do nothing).
+    4. Must win: order writes p99 < 50 ms at peak 1,200 writes/s (Black Friday); ad-hoc reporting queries by ops without a separate warehouse for the first year.
+    5. Affected: checkout team (builds), SRE (runs), finance ops (reporting), security (PCI).
+    6. Reversibility: data model migration is expensive - treat it as a one-way door for ~2 years.
+    Everyone on the team knows SQL well; only one person has production DynamoDB experience.
+  - |
+    Good challenges. Clarifications:
+    - Peak 1,200 writes/s is measured from last Black Friday x1.5 growth; normal load is ~150 writes/s.
+    - Run-cost ceiling: $4k/month for the datastore. RDS estimate ~$2.1k/month (db.r7g.xlarge Multi-AZ); DynamoDB on-demand estimate ~$1.4k/month at average load but spiky.
+    - Exit path: we'd accept pg_dump/logical replication as the exit for Postgres; for DynamoDB we'd need a full export + remodel.
+    - Confirmation: a k6 load test in CI gating release at 1,500 writes/s p99 < 50 ms, plus a monthly cost alarm.
+    - Deciders: Caio (architect), checkout tech lead. Consulted: SRE lead, security. Informed: finance ops.
+    Please draft the ADR now, dated 2026-09-18, number 0007.

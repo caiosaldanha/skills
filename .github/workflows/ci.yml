@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+    paths: &paths
+      - 'src/**'
+      - 'bin/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'examples/**'
+      - '*/*.md' # skill files in category folders
+      - 'README.md'
+      - '.gitattributes'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/ci.yml'
+  push:
+    branches: [main]
+    paths: *paths
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check:examples
+
+  package:
+    # Packs the tarball and runs it the way users do (npx), on the oldest supported Node.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm pack
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.12'
+      - name: Smoke-test the tarball with npx
+        run: |
+          tarball="$PWD/$(ls caio-saldanha-skills-*.tgz)"
+          tar -tzf "$tarball" | sort
+          if tar -tzf "$tarball" | grep -E '^package/((examples|src|test|scripts|docs)/|IMPLEMENTATION_PLAN\.md|tsconfig)'; then
+            echo "dev-only files leaked into the tarball"; exit 1
+          fi
+          mkdir -p /tmp/scratch && cd /tmp/scratch && git init -q
+          npx --yes "$tarball" list
+          npx --yes "$tarball" add -a claude-code,cursor,codex,opencode --skills all -y
+          test -f .claude/skills/arch-decision-record/SKILL.md
+          test -f .cursor/skills/arch-decision-record/SKILL.md
+          test -f .agents/skills/arch-decision-record/SKILL.md
+          test -f .opencode/skills/arch-decision-record/SKILL.md
+          npx --yes "$tarball" update
+          npx --yes "$tarball" remove --all -y
+          test -z "$(ls -A | grep -v '^.git$')"
