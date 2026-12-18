@@ -1,6 +1,6 @@
 import type { Skill } from '../manifest.ts';
 
-export type AdapterId = 'claude-code' | 'cursor' | 'codex' | 'opencode' | 'generic';
+export type AdapterId = 'claude-code' | 'cursor' | 'codex' | 'opencode' | 'antigravity' | 'generic';
 export type Scope = 'project' | 'user';
 
 /** Where a mode writes: the project directory (project scope) or the home directory (user scope). */

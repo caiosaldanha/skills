@@ -7,11 +7,12 @@ import { LOCKFILE_NAME, readLockfile } from '../src/lockfile.ts';
 import { loadManifest } from '../src/manifest.ts';
 import { dirs, fixturePackage, snapshot, tempDir, writeFiles } from './helpers.ts';
 
-const ALL_FOUR: Selection[] = [
+const NATIVE_ASSISTANTS: Selection[] = [
   { assistant: 'claude-code', scope: 'project' },
   { assistant: 'cursor', scope: 'project' },
   { assistant: 'codex', scope: 'project' },
   { assistant: 'opencode', scope: 'project' },
+  { assistant: 'antigravity', scope: 'project' },
 ];
 
 function setup() {
@@ -25,13 +26,14 @@ describe('install', () => {
   it('writes every selected assistant and records each install in the lockfile', async () => {
     const { ctx, skills } = setup();
     const demo = skills.filter((s) => s.id === 'demo-skill');
-    const { installed: done, skipped } = await install(ctx, demo, ALL_FOUR);
+    const { installed: done, skipped } = await install(ctx, demo, NATIVE_ASSISTANTS);
     assert.equal(skipped.length, 0);
-    assert.equal(done.length, 4);
+    assert.equal(done.length, NATIVE_ASSISTANTS.length);
     const lock = await readLockfile(ctx.projectDir);
     assert.deepEqual(
       lock.entries.map((e) => [e.assistant, e.mode, e.scope, e.installedPath]),
       [
+        ['antigravity', 'skill', 'project', ['.agents/skills/demo-skill/SKILL.md']],
         ['claude-code', 'skill', 'project', ['.claude/skills/demo-skill/SKILL.md']],
         ['codex', 'skill', 'project', ['.agents/skills/demo-skill/SKILL.md']],
         ['cursor', 'skill', 'project', ['.cursor/skills/demo-skill/SKILL.md']],
@@ -67,6 +69,17 @@ describe('install', () => {
     assert.equal(forced.installed.length, 1);
     // Once recorded, re-installing is an idempotent overwrite, no --force needed.
     assert.equal((await install(ctx, skills.slice(0, 1), sel)).installed.length, 1);
+  });
+
+  it('keeps the previous mode when a hand-written skill blocks a switch', async () => {
+    const { ctx, skills } = setup();
+    const demo = skills.slice(0, 1);
+    await install(ctx, demo, [{ assistant: 'codex', scope: 'project', mode: 'agents-md' }]);
+    writeFiles(ctx.projectDir, { '.agents/skills/demo-skill/SKILL.md': 'hand-written' });
+    const before = snapshot(ctx.projectDir);
+    const result = await install(ctx, demo, [{ assistant: 'codex', scope: 'project' }]);
+    assert.equal(result.skipped.length, 1);
+    assert.deepEqual(snapshot(ctx.projectDir), before);
   });
 
   it('switching mode removes the previous copy', async () => {
@@ -145,7 +158,7 @@ describe('update', () => {
   it('refreshes every installed copy after the source skill is edited', async () => {
     const { pkg, ctx, skills } = setup();
     const selections: Selection[] = [
-      ...ALL_FOUR,
+      ...NATIVE_ASSISTANTS,
       { assistant: 'generic', scope: 'project', genericDir: 'prompts' },
     ];
     await install(ctx, skills, selections);
@@ -153,12 +166,12 @@ describe('update', () => {
 
     const noop = await update(ctx, skills);
     assert.equal(noop.updated.length, 0);
-    assert.equal(noop.unchanged.length, 12);
+    assert.equal(noop.unchanged.length, skills.length * (selections.length + 1));
 
     const src = join(pkg, 'demo', 'demo-skill.md');
     writeFileSync(src, readFileSync(src, 'utf8').replace('Do the demo.', 'Do the NEW demo.'));
     const report = await update(ctx, loadManifest(pkg));
-    assert.equal(report.updated.length, 6, 'demo-skill: 5 project copies + 1 user copy');
+    assert.equal(report.updated.length, selections.length + 1, 'demo-skill project and user registrations');
     assert.ok(report.updated.every((o) => o.entry.skillId === 'demo-skill'));
 
     for (const e of report.updated) {
@@ -183,11 +196,11 @@ describe('update', () => {
 });
 
 describe('remove', () => {
-  it('reverts all four assistants, leaving the project byte-identical', async () => {
+  it('reverts all native assistants, leaving the project byte-identical', async () => {
     const { ctx, skills, before } = setup();
-    await install(ctx, skills, ALL_FOUR);
+    await install(ctx, skills, NATIVE_ASSISTANTS);
     const removed = await remove(ctx, {});
-    assert.equal(removed.length, 8);
+    assert.equal(removed.length, skills.length * NATIVE_ASSISTANTS.length);
     assert.deepEqual(snapshot(ctx.projectDir), before);
     assert.deepEqual(dirs(ctx.projectDir), ['src']);
   });
@@ -210,11 +223,11 @@ describe('remove', () => {
 
   it('filters by skill, assistant, and scope', async () => {
     const { ctx, skills } = setup();
-    await install(ctx, skills, ALL_FOUR);
+    await install(ctx, skills, NATIVE_ASSISTANTS);
     await install(ctx, skills, [{ assistant: 'claude-code', scope: 'user' }]);
     assert.equal((await remove(ctx, { skills: ['other-skill'], assistants: ['cursor'] })).length, 1);
     assert.equal((await remove(ctx, { scopes: ['user'] })).length, 2);
-    assert.equal((await installed(ctx)).length, 7);
+    assert.equal((await installed(ctx)).length, skills.length * NATIVE_ASSISTANTS.length - 1);
     assert.ok(!existsSync(join(ctx.homeDir, LOCKFILE_NAME)), 'empty lockfile is deleted');
   });
 });

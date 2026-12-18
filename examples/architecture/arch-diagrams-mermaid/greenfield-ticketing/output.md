@@ -1,3 +1,5 @@
+> Edited for v0.2.0. The [original model transcript](transcript.md) is preserved for comparison.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -52,40 +54,44 @@ sequenceDiagram
     end
 
     %% --- Webhook ack ---
-    Stripe-->>WH: webhook payment_intent.succeeded (event_id)
-    WH->>MB: Stage event
+    Stripe->>WH: webhook payment_intent.succeeded (event_id)
+    WH->>WH: Verify signature and timestamp
+    break Invalid signature
+        WH-->>Stripe: 400 Bad Request
+    end
+    WH->>MB: Stage event durably
+    MB-->>WH: Persisted
     WH-->>Stripe: 200 OK (immediate ack)
 
     %% --- Async confirmation ---
-    MB-->>PW: Deliver event (async)
-    alt event_id not yet processed
-        PW->>PG: Idempotency check (miss)
-        PW->>PG: Finalize order (status=CONFIRMED)
+    MB-)PW: Deliver event (async)
+    PW->>PG: In one transaction, insert unique event_id and confirm order only on insert
+    alt New event committed
         PW->>Redis: Convert hold to permanent
-        PW-->>MB: Publish OrderConfirmed
+        PW-)MB: Publish OrderConfirmed
     else Duplicate event_id
         PW-->>MB: ACK / discard (no mutation)
     else Processing error
         PW--xMB: NACK / timeout
-        MB-->>DLQ: Retries exhausted → dead-letter
-        DLQ-->>MB: Redrive (manual/scheduled)
+        MB-)DLQ: Retries exhausted → dead-letter
+        DLQ-)MB: Redrive (manual/scheduled)
     end
 
     %% --- Ticket generation ---
-    MB-->>TW: Deliver OrderConfirmed (async)
+    MB-)TW: Deliver OrderConfirmed (async)
     TW->>OS: Render & upload PDF
     OS-->>TW: Object key
-    TW-->>MB: Publish TicketReady
+    TW-)MB: Publish TicketReady
 
     %% --- Email delivery ---
-    MB-->>EW: Deliver TicketReady (async)
+    MB-)EW: Deliver TicketReady (async)
     EW->>OS: Generate presigned URL
     EW->>EP: Send e-ticket email
     alt Delivery succeeds
-        EP-->>Fan: E-ticket in inbox
+        EP-)Fan: E-ticket in inbox
     else Provider failure
         EW--xMB: NACK / retry with backoff
-        MB-->>DLQ: Retries exhausted → dead-letter
+        MB-)DLQ: Retries exhausted → dead-letter
     end
 ```
 

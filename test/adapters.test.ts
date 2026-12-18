@@ -21,6 +21,7 @@ const EXPECTED: Record<string, Partial<Record<Scope, string>>> = {
   'codex/agents-md': { project: 'AGENTS.md', user: '.codex/AGENTS.md' },
   'opencode/skill': { project: '.opencode/skills/demo-skill/SKILL.md', user: '.config/opencode/skills/demo-skill/SKILL.md' },
   'opencode/agents-md': { project: 'AGENTS.md', user: '.config/opencode/AGENTS.md' },
+  'antigravity/skill': { project: '.agents/skills/demo-skill/SKILL.md', user: '.gemini/config/skills/demo-skill/SKILL.md' },
   'generic/markdown': { project: 'ai-skills/demo-skill.md' },
 };
 
@@ -72,7 +73,7 @@ describe('output formats', () => {
     assert.equal(read(t, 'docs/prompts/demo-skill.md'), FIXTURE_SKILL);
   });
 
-  for (const id of ['cursor', 'codex', 'opencode'] as const) {
+  for (const id of ['cursor', 'codex', 'opencode', 'antigravity'] as const) {
     it(`${id} skill mode emits Agent Skills-spec frontmatter (strictest: OpenCode)`, async () => {
       const t = target('project');
       const { writtenPaths } = await getMode(getAdapter(id), 'skill').write(demo, t);

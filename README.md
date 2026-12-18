@@ -18,7 +18,7 @@ Out of the box, AI coding assistants rush to generate code or validate the first
 
 ### Why use these skills?
 - **A critical partner, not a yes-machine** — Runs structured discovery interviews, challenges unstated assumptions, and separates real architectural decisions (with explicit costs) from personal preferences.
-- **One command, every AI assistant** — Install interactively or via flags into **Claude Code**, **Cursor**, **Codex CLI**, **OpenCode**, or plain Markdown.
+- **One command, every AI assistant** — Install interactively or via flags into **Claude Code**, **Cursor**, **Codex CLI**, **OpenCode**, **Google Antigravity**, or plain Markdown.
 - **Loaded on demand, zero context bloat** — Uses native `SKILL.md` Agent Skills by default so skill instructions load only when relevant, with optional always-on `AGENTS.md` or Cursor `.mdc` modes.
 - **Safe, surgical updates & removal** — Tracks every installed path in `.caio-saldanha-skills.lock.json` so `update` and `remove` never touch your hand-written rules or unrelated skills.
 
@@ -36,7 +36,7 @@ Or pass every choice directly via flags:
 
 ```sh
 # Install all architecture skills for your assistants in the current project
-npx caio-saldanha-skills add --assistant claude-code,cursor,codex,opencode --scope project --skills arch-decision-record,arch-diagrams-mermaid
+npx caio-saldanha-skills add --assistant claude-code,cursor,codex,opencode,antigravity --scope project --skills arch-decision-record,arch-diagrams-mermaid
 
 # Install globally (user scope) across all your repositories
 npx caio-saldanha-skills add --assistant claude-code,cursor --scope user --skills all
@@ -55,7 +55,16 @@ npx caio-saldanha-skills remove
 | **Cursor** | `cursor` | `.cursor/skills/<id>/SKILL.md` | `~/.cursor/skills/<id>/SKILL.md` | `cursor=rule` (`.cursor/rules/<id>.mdc`) |
 | **Codex CLI** | `codex` | `.agents/skills/<id>/SKILL.md` | `~/.agents/skills/<id>/SKILL.md` | `codex=agents-md` (`AGENTS.md` block) |
 | **OpenCode** | `opencode` | `.opencode/skills/<id>/SKILL.md` | `~/.config/opencode/skills/<id>/SKILL.md` | `opencode=agents-md` (`AGENTS.md` block) |
+| **Google Antigravity** | `antigravity` | `.agents/skills/<id>/SKILL.md` | `~/.gemini/config/skills/<id>/SKILL.md` | — |
 | **Any other tool** | `generic` | `<dir>/<id>.md` (`--generic-dir`) | — | — |
+
+### Google Antigravity
+
+```sh
+npx caio-saldanha-skills add -a antigravity -s project --skills all -y
+```
+
+Open the project in Antigravity and type `/arch-decision-record` or `/arch-diagrams-mermaid`. Use `-s user` for all local projects. [Antigravity](https://antigravity.google/docs/skills) also reads the Codex skills directory. Register both with `-a codex,antigravity` to share one project copy. Removing either registration keeps the file available to both until the last registration is removed.
 
 > [!TIP]
 > In `agents-md` mode (`--mode codex=agents-md` or `--mode opencode=agents-md`), the CLI manages a self-contained `<!-- caio-saldanha-skills:<id>:start/end -->` block inside `AGENTS.md` without touching your team's surrounding instructions. See [docs/adapter-notes.md](docs/adapter-notes.md) for format details.
@@ -83,7 +92,7 @@ flowchart LR
   SRC["Canonical Skills\n(architecture/*.md)"] --> CLI["npx caio-saldanha-skills\n(add · update · remove · list)"]
   CLI --> CC[".claude/skills/*/SKILL.md\nClaude Code"]
   CLI --> CU[".cursor/skills/*/SKILL.md\nCursor (+ .mdc rules)"]
-  CLI --> CX[".agents/skills/*/SKILL.md\nCodex CLI (+ AGENTS.md)"]
+  CLI --> CX[".agents/skills/*/SKILL.md\nAntigravity & Codex CLI (optional AGENTS.md for Codex)"]
   CLI --> OC[".opencode/skills/*/SKILL.md\nOpenCode (+ AGENTS.md)"]
   CLI --> LOCK[".caio-saldanha-skills.lock.json\nSafe tracking & clean uninstall"]
 ```

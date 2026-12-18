@@ -23,8 +23,9 @@ Do not parse every file. Find the edges and system boundaries:
 
 1. **Find the edges:** Inspect configuration files, routing definitions, API gateways, container/orchestration manifests, and package dependencies.
 2. **Identify core entities:** Map client/UI $\rightarrow$ API/Core Service $\rightarrow$ Datastores, Queues, and External Services.
-3. **Draft the flow:** Use solid lines (`-->`) for synchronous calls and dashed lines (`-.->`) for asynchronous/event-driven interactions.
-4. **Emit output directly:** Avoid long prose summaries. Output the `.mermaid` artifact immediately.
+3. **Draft the flow:** In flowcharts, use solid lines (`-->`) for synchronous calls and dashed lines (`-.->`) for asynchronous/event-driven interactions.
+4. **Check evidence:** Trace each connection to code or configuration. Label uncertain links and keep suggested improvements separate from observed architecture.
+5. **Emit output directly:** Avoid long prose summaries. Output the `.mermaid` artifact immediately.
 
 ### 2. Greenfield (System Ideation)
 
@@ -48,7 +49,7 @@ Avoid premature optimization and unnecessary complexity:
 
 ## Principles for Diagram Correctness
 
-Apply these rules to keep architecture diagrams accurate, robust, and free of architectural anti-patterns:
+For new designs, apply only the patterns that the requirements and platform support. For existing systems, depict actual behavior even when it differs from these recommendations.
 
 * **Separation of Concerns & Tiering:**
     * Do not route heavy binary/blob I/O through application servers; model direct object storage access via presigned URLs.
@@ -59,8 +60,8 @@ Apply these rules to keep architecture diagrams accurate, robust, and free of ar
     * In high-concurrency contention scenarios, place in-memory atomic locks/decrements ahead of database writes.
 
 * **Webhook & Ingestion SLA:**
-    * Third-party webhooks must acknowledge with an immediate `200 OK` after message staging.
-    * Async workers processing incoming events must explicitly check an idempotency key (`event_id`) before state mutation.
+    * Verify webhook authenticity and durably stage the event before acknowledging it with the provider-required success response.
+    * Make event processing idempotent. Commit the deduplication key and state change atomically where possible.
 
 * **Asynchronous Resilience & Queue Semantics:**
     * **No worker-to-broker loops:** Consumers do not publish back on failure. Workers issue `NACK` or timeout; the broker handles retry counts and moves poison messages to the Dead-Letter Queue (DLQ).
@@ -71,6 +72,7 @@ Apply these rules to keep architecture diagrams accurate, robust, and free of ar
     * Degraded external dependencies must trigger clear fallback paths or fast-fail responses.
 
 * **Mermaid Syntax & Structural Clarity:**
-    * Synchronous/blocking calls use solid lines (`-->`); asynchronous/event-driven calls use dashed lines (`-.->`).
+    * In flowcharts, use `-->` for synchronous calls and `-.->` for asynchronous events.
+    * In `sequenceDiagram`, use `->>` for calls, `-->>` for replies and `-)` for asynchronous messages.
     * Subgraphs denote true network or deployment boundaries (e.g., `Client-side`, `VPC`, `Third-party`).
     * Node labels stay concise with technology/protocol metadata embedded using `<br/><small>Tech / Protocol</small>`.

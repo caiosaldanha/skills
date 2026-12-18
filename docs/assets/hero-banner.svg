@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" fill="none" role="img" aria-labelledby="banner-title banner-desc">
   <title id="banner-title">Caio Saldanha &#8212; AI Skills for Software Architects &amp; Tech Professionals</title>
-  <desc id="banner-desc">Open-source AI assistant skills by Caio Saldanha for software architects, tech leads, and engineering teams. Install into Claude Code, Cursor, Codex CLI, OpenCode, or plain Markdown via npx caio-saldanha-skills.</desc>
+  <desc id="banner-desc">Open-source AI assistant skills by Caio Saldanha for software architects, tech leads, and engineering teams. Install into Claude Code, Cursor, Codex CLI, OpenCode, Google Antigravity, or plain Markdown via npx caio-saldanha-skills.</desc>
 
   <defs>
     <clipPath id="card-clip">
@@ -134,10 +134,11 @@
       <path d="M 968 372 C 992 372, 992 276, 1000 276" stroke="#ffffff" stroke-opacity="0.16" stroke-dasharray="3 3" stroke-width="1.2" />
 
       <!-- Outputs from hub -->
-      <path d="M 1028 276 C 1042 276, 1040 201, 1058 201" stroke="url(#wire-gold)" stroke-width="1.5" />
-      <path d="M 1028 276 C 1042 276, 1040 251, 1058 251" stroke="url(#wire-gold)" stroke-width="1.5" />
-      <path d="M 1028 276 C 1042 276, 1040 301, 1058 301" stroke="url(#wire-gold)" stroke-width="1.5" />
-      <path d="M 1028 276 C 1042 276, 1040 351, 1058 351" stroke="url(#wire-gold)" stroke-width="1.5" />
+      <path d="M 1028 276 C 1042 276, 1040 198, 1058 198" stroke="url(#wire-gold)" stroke-width="1.5" />
+      <path d="M 1028 276 C 1042 276, 1040 238, 1058 238" stroke="url(#wire-gold)" stroke-width="1.5" />
+      <path d="M 1028 276 C 1042 276, 1040 278, 1058 278" stroke="url(#wire-gold)" stroke-width="1.5" />
+      <path d="M 1028 276 C 1042 276, 1040 318, 1058 318" stroke="url(#wire-gold)" stroke-width="1.5" />
+      <path d="M 1028 276 C 1042 276, 1040 358, 1058 358" stroke="url(#wire-gold)" stroke-width="1.5" />
 
       <!-- Central gold node with mini emblem -->
       <circle cx="1014" cy="276" r="15" fill="#141108" stroke="#e0b93a" stroke-width="1.5" />
@@ -148,21 +149,25 @@
 
       <!-- Right: Target Assistants -->
       <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-        <rect x="1058" y="182" width="132" height="38" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
-        <circle cx="1074" cy="201" r="3" fill="#e0b93a" />
-        <text x="1085" y="205.5" fill="#e5e5e5" font-size="12.5" font-weight="500">Claude Code</text>
+        <rect x="1058" y="182" width="132" height="32" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
+        <circle cx="1074" cy="198" r="3" fill="#e0b93a" />
+        <text x="1085" y="202.5" fill="#e5e5e5" font-size="12.5" font-weight="500">Claude Code</text>
 
-        <rect x="1058" y="232" width="132" height="38" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
-        <circle cx="1074" cy="251" r="3" fill="#e0b93a" />
-        <text x="1085" y="255.5" fill="#e5e5e5" font-size="12.5" font-weight="500">Cursor</text>
+        <rect x="1058" y="222" width="132" height="32" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
+        <circle cx="1074" cy="238" r="3" fill="#e0b93a" />
+        <text x="1085" y="242.5" fill="#e5e5e5" font-size="12.5" font-weight="500">Cursor</text>
 
-        <rect x="1058" y="282" width="132" height="38" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
-        <circle cx="1074" cy="301" r="3" fill="#e0b93a" />
-        <text x="1085" y="305.5" fill="#e5e5e5" font-size="12.5" font-weight="500">Codex CLI</text>
+        <rect x="1058" y="262" width="132" height="32" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
+        <circle cx="1074" cy="278" r="3" fill="#e0b93a" />
+        <text x="1085" y="282.5" fill="#e5e5e5" font-size="12.5" font-weight="500">Codex CLI</text>
 
-        <rect x="1058" y="332" width="132" height="38" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
-        <circle cx="1074" cy="351" r="3" fill="#e0b93a" />
-        <text x="1085" y="355.5" fill="#e5e5e5" font-size="12.5" font-weight="500">OpenCode</text>
+        <rect x="1058" y="302" width="132" height="32" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
+        <circle cx="1074" cy="318" r="3" fill="#e0b93a" />
+        <text x="1085" y="322.5" fill="#e5e5e5" font-size="12.5" font-weight="500">OpenCode</text>
+
+        <rect x="1058" y="342" width="132" height="32" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.13" />
+        <circle cx="1074" cy="358" r="3" fill="#e0b93a" />
+        <text x="1085" y="362.5" fill="#e5e5e5" font-size="12.5" font-weight="500">Antigravity</text>
 
         <text x="1124" y="395" text-anchor="middle" fill="#737373" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">+ generic .md</text>
       </g>
@@ -176,7 +181,7 @@
 
     <text x="75" y="517" fill="#737373" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400">Built for Software Architects, Tech Leads &amp; Engineering Teams  &#183;  Open Source (MIT)</text>
 
-    <text x="1208" y="517" text-anchor="end" fill="#e0b93a" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="500">Claude Code  &#183;  Cursor  &#183;  Codex  &#183;  OpenCode</text>
+    <text x="1208" y="517" text-anchor="end" fill="#e0b93a" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="500">Claude Code  &#183;  Cursor  &#183;  Codex  &#183;  OpenCode  &#183;  Antigravity</text>
   </g>
 
   <!-- Card border overlay -->

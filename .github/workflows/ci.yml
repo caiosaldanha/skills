@@ -61,9 +61,12 @@ jobs:
           fi
           mkdir -p /tmp/scratch && cd /tmp/scratch && git init -q
           npx --yes --package="file:$tarball" caio-saldanha-skills list
-          npx --yes --package="file:$tarball" caio-saldanha-skills add -a claude-code,cursor,codex,opencode --skills all -y
+          npx --yes --package="file:$tarball" caio-saldanha-skills add -a claude-code,cursor,codex,opencode,antigravity --skills all -y
           test -f .claude/skills/arch-decision-record/SKILL.md
           test -f .cursor/skills/arch-decision-record/SKILL.md
+          test -f .agents/skills/arch-decision-record/SKILL.md
+          test -f .agents/skills/arch-diagrams-mermaid/SKILL.md
+          npx --yes --package="file:$tarball" caio-saldanha-skills remove -a codex -s project -y
           test -f .agents/skills/arch-decision-record/SKILL.md
           test -f .opencode/skills/arch-decision-record/SKILL.md
           npx --yes --package="file:$tarball" caio-saldanha-skills update

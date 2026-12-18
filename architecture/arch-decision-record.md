@@ -40,7 +40,7 @@ Run all four gates. The outcome is genuinely undetermined until the Challenge ga
 Reconstruct drivers and rejected options from the system and the architect's memory. Mark inferred reasoning as `ASSUMPTION:`—never invent a rationale that sounds plausible. Status is `Accepted` with the original date if known.
 
 ### 3. Supersede (revisiting a prior ADR)
-Read the existing ADR first. The new record states what changed—new constraint, failed assumption, shifted driver—not just the new choice. Set the old ADR to `Superseded by ADR-NNNN`; never edit its body.
+Read the existing ADR first. The new record states what changed—new constraint, failed assumption, shifted driver—not just the new choice. Only after the replacement is accepted, set the old ADR to `Superseded by ADR-NNNN`; never edit its body.
 
 ---
 
@@ -56,7 +56,7 @@ Four gates. Don't skip them; don't linger in them.
 
 3. **Challenge (1 message, ≤5 bullets).** Attack the reasoning *before* drafting, against the Quality Bar below. Be direct and specific—"‘scalable' needs a number: peak RPS or concurrent users?" beats "consider scalability". This is the gate that makes the ADR worth writing.
 
-4. **Draft & Confirm.** Write the ADR to a file. No prose preamble, no restating it in chat. Close with at most three bullets: open assumptions, required follow-ups, suggested reviewers.
+4. **Draft & Confirm.** Default to Proposed for new decisions until the deciders confirm acceptance. Write the ADR to a file, or return one Markdown block if requested or file access is unavailable. Close with at most three bullets: open assumptions, required follow-ups, suggested reviewers.
 
 ---
 
@@ -126,7 +126,7 @@ Fix these at the Challenge gate; do not draft around them:
 ## Interaction Rules
 
 * Batch questions: ≤6 per round, 2 rounds maximum. No one-question messages.
-* Don't echo the ADR back into chat after writing the file.
+* Don't echo the ADR back into chat after writing the file. Never overwrite an existing record when allocating a number.
 * Don't explain ADR theory or summarize research unless asked.
 * Prefer the architect's own words in Context; don't inflate with generated prose.
 * Default path: `docs/adr/NNNN-kebab-case-title.md`, zero-padded and sequential.

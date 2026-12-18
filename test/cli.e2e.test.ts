@@ -44,6 +44,7 @@ const CASES = [
   { assistant: 'codex', args: ['--mode', 'codex=agents-md'], file: 'AGENTS.md' },
   { assistant: 'opencode', args: [], file: '.opencode/skills/demo-skill/SKILL.md' },
   { assistant: 'opencode', args: ['--mode', 'opencode=agents-md'], file: 'AGENTS.md' },
+  { assistant: 'antigravity', args: [], file: '.agents/skills/demo-skill/SKILL.md' },
   { assistant: 'generic', args: ['--generic-dir', 'prompts'], file: 'prompts/demo-skill.md' },
 ];
 
@@ -65,9 +66,9 @@ describe('cli end-to-end', () => {
     });
   }
 
-  it('all four assistants: add, update after a source edit, remove', () => {
+  it('all five assistants: add, update after a source edit, remove', () => {
     const { dir, home, before } = project();
-    const add = cli(['add', '--assistant', 'claude-code,cursor,codex,opencode', '--scope', 'project', '--skills', 'demo-skill', '-C', dir, '-y'], home);
+    const add = cli(['add', '--assistant', 'claude-code,cursor,codex,opencode,antigravity', '--scope', 'project', '--skills', 'demo-skill', '-C', dir, '-y'], home);
     assert.equal(add.code, 0, add.out);
     const files = CASES.filter((c) => c.args.length === 0).map((c) => c.file);
     for (const f of files) assert.ok(readFileSync(join(dir, f), 'utf8').includes('Do the demo.'), f);
@@ -77,7 +78,7 @@ describe('cli end-to-end', () => {
     try {
       const up = cli(['update', '-C', dir], home);
       assert.equal(up.code, 0, up.out);
-      assert.match(up.out, /4 updated, 0 already current/);
+      assert.match(up.out, /5 updated, 0 already current/);
       for (const f of files) assert.ok(readFileSync(join(dir, f), 'utf8').includes('Do the upgraded demo.'), f);
     } finally {
       writeFileSync(src, FIXTURE_SKILL);
@@ -88,15 +89,31 @@ describe('cli end-to-end', () => {
     assert.deepEqual(snapshot(dir), before);
   });
 
+  for (const first of ['codex', 'antigravity']) {
+    it(`keeps shared project skills after removing ${first} until the last owner leaves`, () => {
+      const { dir, home, before } = project();
+      const run = (...args: string[]) => {
+        const result = cli([...args, '-C', dir, '-y'], home);
+        assert.equal(result.code, 0, result.out);
+      };
+      run('add', '-a', 'codex,antigravity', '--skills', 'all');
+      run('remove', '-a', first);
+      assert.ok(readFileSync(join(dir, '.agents/skills/demo-skill/SKILL.md'), 'utf8').includes('Do the demo.'));
+      run('remove', '--all');
+      assert.deepEqual(snapshot(dir), before);
+    });
+  }
+
   it('user scope installs into the home directory and removes cleanly', () => {
     const { dir, home } = project();
-    const add = cli(['add', '-a', 'claude-code,cursor,codex,opencode', '-s', 'user', '--skills', 'all', '-C', dir, '-y'], home);
+    const add = cli(['add', '-a', 'claude-code,cursor,codex,opencode,antigravity', '-s', 'user', '--skills', 'all', '-C', dir, '-y'], home);
     assert.equal(add.code, 0, add.out);
     for (const f of [
       '.claude/skills/demo-skill/SKILL.md',
       '.cursor/skills/demo-skill/SKILL.md',
       '.agents/skills/demo-skill/SKILL.md',
       '.config/opencode/skills/demo-skill/SKILL.md',
+      '.gemini/config/skills/demo-skill/SKILL.md',
       '.caio-saldanha-skills.lock.json',
     ]) {
       assert.ok(existsSync(join(home, f)), f);

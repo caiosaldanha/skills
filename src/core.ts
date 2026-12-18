@@ -94,7 +94,7 @@ const stubSkill = (e: LockEntry): Skill => ({
 
 /**
  * Remove an entry's files from disk and drop it from the lockfile. Paths another entry still records (the shared
- * project AGENTS.md block of Codex + OpenCode) are left in place until their last user is removed.
+ * project SKILL.md or AGENTS.md block) are left in place until their last user is removed.
  */
 async function uninstallEntry(ctx: Context, lock: Lockfile, entry: LockEntry): Promise<void> {
   const inUse = pathsInUse(lock, entry);
@@ -136,12 +136,9 @@ export async function install(
 
     for (const skill of skills) {
       const key = { skillId: skill.id, assistant: adapter.id, scope: sel.scope };
-      let prior = lock.entries.find((e) => sameInstall(e, key));
-      if (prior && (prior.mode !== mode.id || prior.genericDir !== sel.genericDir)) {
-        await uninstallEntry(ctx, lock, prior); // switching mode or directory: clear the old copy first
-        prior = undefined;
-      }
-      if (!prior && !opts.force) {
+      const prior = lock.entries.find((e) => sameInstall(e, key));
+      const switching = prior && (prior.mode !== mode.id || prior.genericDir !== sel.genericDir);
+      if ((!prior || switching) && !opts.force) {
         const owned = new Set(lock.entries.flatMap((e) => e.installedPath));
         const clash = mode.paths(skill, target).find((p) => existsSync(p) && !owned.has(recordPath(target.dir, p)));
         if (clash) {
@@ -149,6 +146,8 @@ export async function install(
           continue;
         }
       }
+      // Keep the existing install if the new destination is occupied.
+      if (switching) await uninstallEntry(ctx, lock, prior);
       const result = await mode.write(skill, target);
       const entry: LockEntry = {
         ...key,

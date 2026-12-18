@@ -1,3 +1,5 @@
+> Edited for v0.2.0. The [original model transcript](transcript.md) is preserved for comparison.
+
 ```markdown
 # ADR-0007: Use PostgreSQL 16 on Amazon RDS (Multi-AZ) as the Order Service's Primary Datastore
 
@@ -13,7 +15,7 @@ The order service is being rewritten ahead of MySQL 5.7 end-of-support in 6 mont
 
 * **Ad-hoc reporting without a separate warehouse** — finance ops must run arbitrary SQL-style queries against order data through year one (must)
 * **Team delivery risk under a fixed deadline** — 5/5 engineers SQL-fluent, 1/5 with DynamoDB production experience, 6-month ship window (must)
-* **Peak write throughput** — 1,200 writes/s (Black Friday, 1.5x last year's peak), normal load ~150 writes/s, p99 < 50 ms (must, satisfied by both options)
+* **Peak write throughput** — 1,200 writes/s (Black Friday, 1.5x last year's peak), normal load ~150 writes/s, p99 < 50 ms (must, pending load-test validation)
 * **Run cost** — ceiling of $4k/month for the datastore (must)
 * **PCI-DSS scope** — payment references stored, not raw card data; both candidate services are PCI-DSS eligible under AWS shared responsibility (should)
 * **Exit path viability** — re-platforming cost if this choice is later reversed (should)
@@ -55,6 +57,8 @@ We will use **PostgreSQL 16 on Amazon RDS (Multi-AZ)** as the order service's pr
 | Status quo (MySQL 5.7) | Meets reporting requirement | No ramp-up | Lowest, but irrelevant | Rejected — loses AWS support in 6 months |
 
 ## Confirmation
+
+Keep this ADR Proposed until both deciders confirm the choice. Record acceptance separately from the performance checks below.
 
 * CI-gated k6 load test on every release: 1,500 writes/s sustained, p99 < 50 ms — release blocked on failure
 * Monthly cost alarm on the RDS instance against the $4k ceiling

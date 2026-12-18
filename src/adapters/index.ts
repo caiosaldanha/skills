@@ -1,3 +1,4 @@
+import { antigravity } from './antigravity.ts';
 import { claudeCode } from './claude-code.ts';
 import { codex } from './codex.ts';
 import { cursor } from './cursor.ts';
@@ -7,7 +8,7 @@ import type { Adapter, AdapterId, Mode } from './types.ts';
 
 export type { Adapter, AdapterId, Mode, Scope, Target, WriteResult } from './types.ts';
 
-export const ADAPTERS: readonly Adapter[] = [claudeCode, cursor, codex, opencode, generic];
+export const ADAPTERS: readonly Adapter[] = [claudeCode, cursor, codex, opencode, antigravity, generic];
 
 export function isAdapterId(id: string): id is AdapterId {
   return ADAPTERS.some((a) => a.id === id);

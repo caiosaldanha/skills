@@ -1,11 +1,11 @@
 # Adapter notes (Phase 0 research spikes)
 
-Verified **2026-09-18** against each vendor's current docs. Re-check these before changing an adapter.
+Original four adapters verified **2026-09-18** against each vendor's current docs. Re-check these before changing an adapter.
 Formats move fast: if something here stops being true, update the adapter in `src/adapters/`, never the CLI core.
 
 ## Summary
 
-All four target assistants now load **Agent Skills** (a folder containing `SKILL.md` with `name` + `description`
+All five target assistants now load **Agent Skills** (a folder containing `SKILL.md` with `name` + `description`
 frontmatter, body loaded on demand). That is a better fit than always-on instruction files for these general-purpose
 skills, so every adapter defaults to its native skills directory. The plan's original targets are kept as alternate
 **modes**, selectable per assistant (`--mode codex=agents-md`, `--mode cursor=rule`).
@@ -16,6 +16,7 @@ skills, so every adapter defaults to its native skills directory. The plan's ori
 | Cursor | `.cursor/skills/<id>/SKILL.md` / `~/.cursor/skills/<id>/SKILL.md` | `rule`: `.cursor/rules/<id>.mdc` (project only) |
 | Codex CLI | `.agents/skills/<id>/SKILL.md` / `~/.agents/skills/<id>/SKILL.md` | `agents-md`: block in `AGENTS.md` / `$CODEX_HOME/AGENTS.md` (default `~/.codex`) |
 | OpenCode | `.opencode/skills/<id>/SKILL.md` / `~/.config/opencode/skills/<id>/SKILL.md` | `agents-md`: block in `AGENTS.md` / `~/.config/opencode/AGENTS.md` |
+| Google Antigravity | `.agents/skills/<id>/SKILL.md` / `~/.gemini/config/skills/<id>/SKILL.md` | — |
 | generic | `<dir>/<id>.md` (user-named dir, project only) | — |
 
 ## 1. Claude Code — https://code.claude.com/docs/en/skills
@@ -58,14 +59,21 @@ skills, so every adapter defaults to its native skills directory. The plan's ori
 - **Strictest frontmatter of the four:** only `name`, `description`, `license`, `compatibility`, and `metadata`
   (string→string map). `name` must match `^[a-z0-9]+(-[a-z0-9]+)*$`, be 1–64 chars, and equal the directory
   name. `description` must be 1–1024 chars. The manifest enforces these limits for every skill, and the
-  Codex/OpenCode/Cursor adapters move non-standard keys (e.g. `author`) into `metadata`.
+  Codex/OpenCode/Cursor/Antigravity adapters move non-standard keys (e.g. `author`) into `metadata`.
+
+## 5. Google Antigravity — https://antigravity.google/docs/skills
+
+Use the current workspace path `.agents/skills` (singular `.agent` is legacy). Codex and Antigravity
+share the same project file and format. The lockfile tracks each assistant separately.
+For local user installs, `~/.gemini/config/skills` takes precedence over `~/.agents/skills`.
+Remote sessions need committed project skills or personal skills uploaded to Antigravity.
 
 ## Cross-tool overlap (known, accepted)
 
 Cursor and OpenCode also read `.claude/skills` and `.agents/skills`. Installing the same skill for several
 assistants in one repo can therefore make one tool see it twice. The copies are byte-identical apart from
-frontmatter shape, so this is harmless. Each adapter still writes to its own directory so that removing one
-assistant never breaks another.
+frontmatter shape, so this is harmless. For shared files, the CLI keeps the file until the last
+registration is removed.
 
 In `agents-md` mode, Codex and OpenCode share the project `AGENTS.md`. Both write the **same**
 `<!-- caio-saldanha-skills:<id>:start/end -->` block, and the CLI reference-counts it via the lockfile: the block
